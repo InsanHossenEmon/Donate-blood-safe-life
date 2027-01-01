@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>বাংলাদেশ বিভাগীয় ও এলাকা ভিত্তিক ডিরেক্টরি</title>
+  <meta name="theme-color" content="#0f766e">
+  <style>
+    :root {
+      --bg: #f3f6f8;
+      --card: #ffffff;
+      --text: #14212b;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #e6f4f1;
+      --border: #dbe4ea;
+      --danger: #b91c1c;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Noto Sans Bengali", "Hind Siliguri", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f766e, #134e4a);
+      color: #ffffff;
+      padding: 20px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-title h1 { font-size: 1.35rem; font-weight: 700; }
+    .header-title p { font-size: 0.9rem; opacity: 0.95; }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .role-badge {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    button, .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      font-family: inherit;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+
+    .btn-primary { background: #ffffff; color: #0f766e; }
+    .btn-primary:hover { background: #f0fdfa; }
+
+    .btn-submit-public {
+      background: #dc2626;
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+    .btn-submit-public:hover { background: #b91c1c; }
+
+    .btn-outline {
+      background: transparent;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+    .btn-outline:hover { background: rgba(255, 255, 255, 0.14); }
+
+    .btn-secondary { background: #e2e8f0; color: #000000; }
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .container { max-width: 1180px; margin: 20px auto 0; padding: 0 16px; }
+
+    .division-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .filter-panel { position: relative; overflow: hidden; }
+    .filter-panel::before {
+      content: ""; position: absolute; inset: 0 auto 0 0; width: 4px;
+      background: linear-gradient(180deg, #0f766e, #2dd4bf);
+    }
+    .filter-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 14px 4px; }
+    .filter-heading h2 { font-size:1.05rem; color:#134e4a; }
+    .filter-heading p { color:#64748b; font-size:.82rem; }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+    .filter-field { min-width:0; }
+    .filter-field label { display:flex; align-items:center; gap:6px; margin-bottom:7px; }
+    .filter-field select, .filter-field input { min-height:44px; border-color:#cbd5e1; background:#fbfdfd; }
+    .filter-field select:focus, .filter-field input:focus { outline:0; border-color:#0f766e; box-shadow:0 0 0 3px rgba(15,118,110,.13); }
+    .filter-actions { display:flex; gap:8px; align-items:end; }
+    .filter-actions button { min-height:44px; flex:1; }
+    @media (max-width: 760px) { .filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width: 430px) { .filter-grid { grid-template-columns:1fr; } .filter-heading { align-items:flex-start; flex-direction:column; } }
+
+    label { display: block; font-size: 0.88rem; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #000000;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-name { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+    .blood-badge {
+      background: #fee2e2;
+      color: #991b1b;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .card-role { font-size: 0.92rem; font-weight: 600; color: var(--primary-dark); margin-top: 2px; }
+    .card-loc { font-size: 0.88rem; color: var(--muted); margin-top: 6px; }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .call-link, .wa-link, .map-link {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .call-link { background: var(--primary); color: #ffffff; }
+    .wa-link { background: #16a34a; color: #ffffff; }
+    .map-link { background: #e0f2fe; color: #075985; }
+
+    .donor-label {
+      display:inline-flex;
+      background:#fee2e2;
+      color:#991b1b;
+      padding:3px 8px;
+      border-radius:20px;
+      font-size:.78rem;
+      font-weight:700;
+      margin-top:7px;
+    }
+    .verified-label {
+      display:inline-flex;
+      background:#dcfce7;
+      color:#166534;
+      padding:3px 8px;
+      border-radius:20px;
+      font-size:.75rem;
+      margin-top:7px;
+    }
+
+    .toolbar-row { display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+    .toolbar-title { display:flex; flex-direction:column; gap:2px; }
+    .toolbar-title small, .privacy-note { color:var(--muted); font-size:.82rem; }
+    .toolbar-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .toolbar-actions button { background:#e6f4f1; color:#115e59; border:1px solid #b8ded7; }
+    .toolbar-actions button.active { background:#0f766e; color:#fff; border-color:#0f766e; }
+
+    .dashboard-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-top:16px; }
+    .stat-card { border:1px solid var(--border); border-radius:12px; padding:14px; background:var(--bg); }
+    .stat-card b { display:block; font-size:1.5rem; color:var(--primary); }
+
+    .pending-panel { margin-top:16px; padding-top:14px; border-top:2px solid #f59e0b; }
+    .pending-item {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+      padding:12px;
+      border:1px solid #fde68a;
+      background:#fffbeb;
+      border-radius:10px;
+      margin-top:8px;
+    }
+    .pending-actions { display:flex; gap:6px; }
+    .approve-btn { background:#16a34a; color:#ffffff; }
+    .reject-btn { background:#fee2e2; color:#991b1b; }
+
+    .empty-state {
+      text-align: center;
+      background: var(--card);
+      border: 1px dashed #94a3b8;
+      border-radius: var(--radius);
+      padding: 36px 20px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card);
+      color: var(--text);
+      width: 100%;
+      max-width: 540px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .form-full { grid-column: 1 / -1; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .checkline { display:flex; align-items:center; gap:8px; font-weight:500; margin-top:10px; }
+    .checkline input { width:auto; flex:0 0 auto; }
+
+    .note {
+      font-size: 0.84rem;
+      color: #334155;
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-top: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      z-index: 200;
+      display: none;
+    }
+    .toast.show { display: block; }
+
+    body.dark { --bg:#0b1220; --card:#111c2e; --text:#e5edf7; --muted:#a8b5c7; --border:#29384d; --primary:#2dd4bf; --primary-dark:#14b8a6; }
+    body.dark header { background:linear-gradient(135deg,#102a36,#101827); }
+    body.dark input, body.dark select, body.dark textarea { background:#172338; color:#e5edf7; border-color:#3b4b61; }
+    body.dark .pending-item { background:#2a2415; border-color:#785a16; }
+    body.dark .note { background:#172338; color:#dbeafe; }
+
+    @media(max-width:600px){
+      .toolbar-actions button{flex:1;min-width:42%}
+      .grid{grid-template-columns:1fr}
+    }
+    @media print{
+      header,.division-tabs,.filter-panel,.feature-toolbar,.card-actions{display:none!important}
+      body{background:#fff;color:#000}
+      .grid{grid-template-columns:repeat(2,1fr)}
+    }
+
+    .donor-photo-entry { display: grid; gap: 6px; margin-top: 10px; }
+    #pubPhotoPreview { width: 84px; height: 84px; object-fit: cover; border-radius: 50%; border: 3px solid #cbd5e1; }
+    .donor-profile { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+    .donor-avatar { width: 64px; height: 64px; flex: 0 0 64px; border-radius: 50%; object-fit: cover; border: 3px solid #d1fae5; background: #e2e8f0; }
+    .donor-avatar-placeholder { display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: #64748b; }
+    .donor-name-wrap { min-width: 0; flex: 1; }
+
+    .moments-section { margin: 20px 0; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+    .moments-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .moments-header h2 { font-size: 1.15rem; color: var(--primary-dark); }
+    .moments-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .moment-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--bg); display: flex; flex-direction: column; gap: 8px; }
+    .moment-photo { width: 100%; height: 170px; object-fit: cover; border-radius: 10px; background: #e2e8f0; }
+    .moment-meta { font-size: 0.82rem; color: var(--muted); }
+    .moment-note { font-size: 0.92rem; color: var(--text); }
+    .moment-btn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .moment-btn:hover { background: #fde68a; }
+    body.dark .moments-header h2 { color: #5eead4; }
+    body.dark .moment-btn { background: #3b2f13; color: #fde68a; border-color: #785a16; }
+    @media print { .moments-section { display: none !important; } }
+
+    .loc-btn { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+    .loc-btn:hover { background: #bae6fd; }
+    .loc-chip { display: inline-flex; align-items: center; gap: 6px; background: #e6f4f1; color: #115e59; border: 1px solid #b8ded7; padding: 6px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; margin-top: 8px; }
+    body.dark .loc-btn { background: #0c4a6e; color: #e0f2fe; border-color: #0369a1; }
+    body.dark .loc-chip { background: #134e4a; color: #ccfbf1; border-color: #0f766e; }
+
+    .donate-methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 10px; }
+    .donate-box { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: var(--bg); }
+    .donate-box b { display: block; color: var(--primary-dark); margin-bottom: 4px; }
+    .donate-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; font-size: 0.9rem; }
+    .copy-mini { padding: 4px 8px; font-size: 0.78rem; border-radius: 6px; background: #e2e8f0; color: #0f172a; }
+    .amount-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .amount-chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.85rem; }
+    .amount-chip.active { background: #dc2626; color: #fff; border-color: #dc2626; }
+    body.dark .copy-mini { background: #334155; color: #f8fafc; }
+
+    .don-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px; margin-top: 12px; }
+    .don-stat { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: var(--bg); }
+    .don-stat b { display: block; font-size: 1.15rem; color: var(--primary); }
+    .don-stat.exp b { color: #b91c1c; }
+    .don-stat.bal b { color: #15803d; }
+    .don-tabs { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .don-tab { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .don-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .don-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); margin-top: 8px; }
+    .don-item.pending { background: #fffbeb; border-color: #fde68a; }
+    body.dark .don-item.pending { background: #2a2415; border-color: #785a16; }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="header-title">
+        <h1>বাংলাদেশ বিভাগীয় ও এলাকা ভিত্তিক ডিরেক্টরি</h1>
+        <p>৮ বিভাগ, ৬৪ জেলা, থানা/উপজেলা ও ইউনিয়ন ভিত্তিক রক্তদাতা ও তথ্য তালিকা</p>
+      </div>
+      <div class="header-actions">
+        <span id="roleBadge" class="role-badge">দর্শক মোড (Viewer)</span>
+        <button type="button" id="publicSubmitBtn" class="btn-submit-public">🩸 ডোনার / তথ্য জমা দিন</button>
+        <button type="button" id="openDonateBtn" class="btn-outline">💝 ডোনেশন</button>
+        <button type="button" id="exportJsonBtn" class="btn-outline" style="display:none;">JSON এক্সপোর্ট</button>
+        <button type="button" id="authBtn" class="btn-outline">অ্যাডমিন লগইন</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="divisionTabs" class="division-tabs"></div>
+
+    <section class="panel filter-panel">
+      <div class="filter-heading">
+        <div><h2>এলাকা অনুযায়ী খুঁজুন</h2><p>ধাপে ধাপে বিভাগ, জেলা, থানা ও ইউনিয়ন নির্বাচন করুন</p></div>
+      </div>
+      <div class="filter-grid">
+        <div class="filter-field">
+          <label for="filterDivision">📍 বিভাগ</label>
+          <select id="filterDivision"></select>
+        </div>
+        <div class="filter-field">
+          <label for="filterDistrict">🏙️ জেলা</label>
+          <select id="filterDistrict"></select>
+        </div>
+        <div class="filter-field">
+          <label for="filterThana">🏢 থানা / উপজেলা</label>
+          <select id="filterThana"></select>
+        </div>
+        <div class="filter-field">
+          <label for="filterUnion">🏡 ইউনিয়ন / ওয়ার্ড</label>
+          <select id="filterUnion"></select>
+        </div>
+        <div class="filter-field">
+          <label for="filterBlood">🩸 রক্তের গ্রুপ</label>
+          <select id="filterBlood">
+            <option value="">সব গ্রুপ</option>
+            <option value="A+">A+</option><option value="A-">A-</option>
+            <option value="B+">B+</option><option value="B-">B-</option>
+            <option value="O+">O+</option><option value="O-">O-</option>
+            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="searchInput">🔎 নাম / পেশা / ফোন</label>
+          <input type="text" id="searchInput" placeholder="নাম, পেশা, ফোন..." />
+        </div>
+        <div class="filter-actions">
+          <button type="button" id="useLocationBtn" class="loc-btn">📍 আমার লোকেশন</button>
+          <button type="button" id="resetFilterBtn" class="btn-secondary">রিসেট</button>
+        </div>
+      </div>
+      <div id="locationStatus" class="loc-chip" hidden></div>
+    </section>
+
+    <div class="summary-bar">
+      <div id="resultCount">মোট ০ জন পাওয়া গেছে</div>
+      <div id="editorScopeInfo" style="color:#0f766e;"></div>
+    </div>
+
+    <section class="panel" aria-label="ডিরেক্টরি টুলস">
+      <div class="toolbar-row">
+        <div class="toolbar-title">
+          <strong>স্মার্ট ডিরেক্টরি</strong>
+          <small>যে কেউ তথ্য জমা দিতে পারবেন; অ্যাডমিন অনুমোদনের পরই তা সবার কাছে প্রকাশ পাবে।</small>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" id="donorOnlyBtn" class="btn-secondary">🩸 শুধু রক্তদাতা</button>
+          <button type="button" id="dashboardBtn" class="btn-secondary">📊 ড্যাশবোর্ড</button>
+          <button type="button" id="pdfBtn" class="btn-secondary">⬇ PDF / প্রিন্ট</button>
+          <button type="button" id="themeBtn" class="btn-secondary">🌙 Dark</button>
+        </div>
+      </div>
+      <div id="dashboardPanel" class="dashboard-grid" hidden></div>
+      <div id="pendingPanel" class="pending-panel" hidden></div>
+      <p class="privacy-note" style="margin-top:10px;">গোপনীয়তা: রক্তদাতার তথ্য জরুরি যোগাযোগের জন্য; কারও সম্মতি ছাড়া নম্বর প্রকাশ করবেন না।</p>
+    </section>
+
+    <div id="directoryGrid" class="grid"></div>
+    <section class="moments-section" id="momentsSection">
+      <div class="moments-header">
+        <div>
+          <h2>📸 রক্তদানের মোমেন্টস ও অভিজ্ঞতা</h2>
+          <p style="font-size:0.86rem;color:var(--muted);">ডোনারদের অনুমোদিত রক্তদানের মুহূর্ত (রোগীর গোপনীয়তা বজায় রেখে)</p>
+        </div>
+        <button type="button" class="btn-secondary" id="openMomentBtn">+ মোমেন্ট শেয়ার করুন</button>
+      </div>
+      <div id="momentsPendingPanel" class="pending-panel" hidden style="margin-top:0;margin-bottom:12px;"></div>
+      <div id="momentsGrid" class="moments-grid"></div>
+    </section>
+
+    <div id="emptyState" class="empty-state" style="display:none;">
+      <h3>কোনো তথ্য পাওয়া যায়নি</h3>
+      <p style="margin:6px 0 14px; color:var(--muted);">ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন।</p>
+      <button type="button" id="emptyResetBtn" class="btn-secondary">সব ফিল্টার মুছুন</button>
+    </div>
+  </main>
+
+  <!-- Public Submission Modal -->
+  <div id="publicSubmitModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>নতুন রক্তদাতা / তথ্য জমা দিন</h2>
+        <button type="button" class="btn-secondary" onclick="closeModal('publicSubmitModal')">✕</button>
+      </div>
+      <form id="publicSubmitForm">
+        <div class="form-grid">
+          <div><label for="pubName">নাম *</label><input id="pubName" required placeholder="পূর্ণ নাম"></div>
+          <div><label for="pubPhone">মোবাইল নম্বর *</label><input id="pubPhone" type="tel" required placeholder="01XXXXXXXXX"></div>
+          <div><label for="pubRole">পেশা / পরিচিতি *</label><input id="pubRole" required placeholder="যেমন: শিক্ষার্থী, শিক্ষক"></div>
+          <div>
+            <label for="pubBlood">রক্তের গ্রুপ</label>
+            <select id="pubBlood">
+              <option value="">নির্বাচন করুন</option>
+              <option value="A+">A+</option><option value="A-">A-</option>
+              <option value="B+">B+</option><option value="B-">B-</option>
+              <option value="O+">O+</option><option value="O-">O-</option>
+              <option value="AB+">AB+</option><option value="AB-">AB-</option>
+            </select>
+          </div>
+          <div><label for="pubDivision">বিভাগ *</label><select id="pubDivision" required></select></div>
+          <div><label for="pubDistrict">জেলা *</label><select id="pubDistrict" required></select></div>
+          <div><label for="pubThana">থানা / উপজেলা *</label><input id="pubThana" required placeholder="যেমন: কেরানীগঞ্জ"></div>
+          <div><label for="pubUnion">ইউনিয়ন / ওয়ার্ড *</label><input id="pubUnion" required placeholder="যেমন: খোলামোড়া"></div>
+          <div class="form-full">
+            <label for="pubLastDonation">সর্বশেষ রক্তদানের তারিখ (ঐচ্ছিক)</label>
+            <input id="pubLastDonation" type="date">
+          </div>
+          <div class="form-full">
+            <label for="pubLocation">বিস্তারিত লোকেশন / ঠিকানা (ঐচ্ছিক)</label>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input id="pubLocation" placeholder="যেমন: খোলামোড়া বাজার, কেরানীগঞ্জ অথবা Google Maps লিংক">
+              <button type="button" class="loc-btn" id="pubUseLocationBtn" style="white-space:nowrap;">📍 লোকেশন নিন</button>
+            </div>
+          </div>
+          <div class="form-full donor-photo-entry">
+            <label for="pubPhoto">ডোনারের ছবি (ঐচ্ছিক)</label>
+            <input type="file" id="pubPhoto" accept="image/*" capture="user">
+            <img id="pubPhotoPreview" alt="ডোনারের ছবির প্রিভিউ" hidden>
+            <small style="color:var(--muted);font-size:.8rem;">পরিষ্কার মুখের ছবি দিন (সর্বোচ্চ ৮ MB; স্বয়ংক্রিয়ভাবে রিসাইজ হয়ে সেভ হবে)।</small>
+          </div>
+        </div>
+        <label class="checkline">
+          <input type="checkbox" id="pubIsDonor" checked>
+          আমি স্বেচ্ছায় রক্তদাতা হিসেবে তালিকাভুক্ত হতে চাই
+        </label>
+        <label class="checkline">
+          <input type="checkbox" id="pubConsent" required>
+          আমার দেওয়া তথ্য অ্যাডমিনের যাচাই শেষে ডিরেক্টরিতে প্রকাশে সম্মতি দিচ্ছি *
+        </label>
+        <div class="note">আপনার তথ্য জমা দেওয়ার পর সরাসরি সবার কাছে দেখাবে না। অ্যাডমিন যাচাই করে অনুমোদন (Approve) করলে তবেই ডিরেক্টরিতে যুক্ত হবে।</div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeModal('publicSubmitModal')">বাতিল</button>
+          <button type="submit" class="btn-primary" style="background:#0f766e;color:#fff;">যাচাইয়ের জন্য জমা দিন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Share Blood Donation Moment Modal -->
+  <div id="momentModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>📸 রক্তদানের মোমেন্ট শেয়ার করুন</h2>
+        <button type="button" class="btn-secondary" onclick="closeModal('momentModal')">✕</button>
+      </div>
+      <form id="momentForm">
+        <div class="form-grid">
+          <div><label for="momDonorName">ডোনারের নাম *</label><input id="momDonorName" required placeholder="আপনার নাম"></div>
+          <div>
+            <label for="momBlood">রক্তের গ্রুপ</label>
+            <select id="momBlood">
+              <option value="">নির্বাচন করুন</option>
+              <option value="A+">A+</option><option value="A-">A-</option>
+              <option value="B+">B+</option><option value="B-">B-</option>
+              <option value="O+">O+</option><option value="O-">O-</option>
+              <option value="AB+">AB+</option><option value="AB-">AB-</option>
+            </select>
+          </div>
+          <div><label for="momDate">রক্তদানের তারিখ *</label><input id="momDate" type="date" required></div>
+          <div><label for="momPlace">হাসপাতাল / এলাকা (ঐচ্ছিক)</label><input id="momPlace" placeholder="যেমন: ঢাকা মেডিকেল / কেরানীগঞ্জ"></div>
+          <div class="form-full">
+            <label for="momNote">অভিজ্ঞতা / ছোট্ট বার্তা *</label>
+            <textarea id="momNote" rows="3" required maxlength="300" placeholder="যেমন: আজ ৩য় বারের মতো স্বেচ্ছায় রক্ত দান করলাম।"></textarea>
+          </div>
+          <div class="form-full donor-photo-entry">
+            <label for="momPhoto">মোমেন্টের ছবি (ঐচ্ছিক)</label>
+            <input type="file" id="momPhoto" accept="image/*">
+            <img id="momPhotoPreview" class="moment-photo" alt="মোমেন্টের ছবির প্রিভিউ" hidden>
+            <small style="color:var(--muted);font-size:.8rem;">সর্বোচ্চ ৮ MB; স্বয়ংক্রিয়ভাবে রিসাইজ হয়ে সেভ হবে।</small>
+          </div>
+        </div>
+        <label class="checkline">
+          <input type="checkbox" id="momPrivacyConsent" required>
+          ছবি বা লেখায় রোগীর চেহারা, প্রেসক্রিপশন বা ব্যক্তিগত তথ্য নেই এবং অ্যাডমিন অনুমোদনের পর প্রকাশে সম্মতি দিচ্ছি *
+        </label>
+        <div class="note">আপনার মোমেন্ট সরাসরি প্রকাশ হবে না; অ্যাডমিন যাচাই করে অনুমোদন দিলে গ্যালারিতে দেখাবে।</div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeModal('momentModal')">বাতিল</button>
+          <button type="submit" class="btn-primary" style="background:#0f766e;color:#fff;">অনুমোদনের জন্য পাঠান</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div id="loginModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>অ্যাডমিন লগইন</h2>
+        <button type="button" class="btn-secondary" onclick="closeModal('loginModal')">✕</button>
+      </div>
+      <form id="loginForm">
+        <div class="form-grid">
+          <div class="form-full">
+            <label for="adminEmail">অ্যাডমিন ইমেইল</label>
+            <input type="email" id="adminEmail" required value="insanemoni250@gmail.com" placeholder="insanemoni250@gmail.com" />
+          </div>
+          <div class="form-full">
+            <label for="adminPassword">পাসওয়ার্ড</label>
+            <input type="password" id="adminPassword" required placeholder="পাসওয়ার্ড লিখুন" />
+          </div>
+        </div>
+        <div class="note">
+          Firebase Auth চালু থাকলে <strong>insanemoni250@gmail.com</strong> দিয়ে সাইন-ইন হবে; অফলাইন/লোকাল টেস্টে <strong>Insan_2000</strong> পাসওয়ার্ড কাজ করবে।
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeModal('loginModal')">বাতিল</button>
+          <button type="submit" class="btn-primary" style="background:#0f766e;color:#fff;">লগইন করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Donation Modal -->
+  <div id="donateModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>💝 জরুরি রক্তদান ও সহায়তা ডোনেশন</h2>
+        <button type="button" class="btn-secondary" onclick="closeModal('donateModal')">✕</button>
+      </div>
+      <p style="font-size:0.9rem;color:var(--muted);">জরুরি রক্তের ব্যাগ, ডোনার যাতায়াত ও মানবিক সহায়তায় অনুদান দিতে পারেন।</p>
+      <div class="amount-chips" id="donateAmounts">
+        <button type="button" class="amount-chip active" data-amt="৳২০০">৳২০০</button>
+        <button type="button" class="amount-chip" data-amt="৳৫০০">৳৫০০</button>
+        <button type="button" class="amount-chip" data-amt="৳১,০০০">৳১,০০০</button>
+        <button type="button" class="amount-chip" data-amt="৳২,০০০">৳২,০০০</button>
+      </div>
+      <div class="donate-methods">
+        <div class="donate-box">
+          <b>bKash (Personal / Send Money)</b>
+          <div class="donate-row">
+            <span id="bkashNum">01708572625</span>
+            <button type="button" class="copy-mini" data-copy="bkashNum">কপি</button>
+          </div>
+        </div>
+        <div class="donate-box">
+          <b>Nagad / Rocket</b>
+          <div class="donate-row">
+            <span id="nagadNum">01708572625</span>
+            <button type="button" class="copy-mini" data-copy="nagadNum">কপি</button>
+          </div>
+        </div>
+      </div>
+      <form id="donateForm" style="margin-top:14px;">
+        <div class="form-grid">
+          <div><label for="donAmount">টাকার পরিমাণ (৳) *</label><input id="donAmount" type="number" min="1" step="any" required value="200" placeholder="যেমন: 500"></div>
+          <div><label for="donTrx">TrxID / রেফারেন্স *</label><input id="donTrx" required placeholder="যেমন: 9ABC123XYZ"></div>
+          <div><label for="donSender">আপনার নাম (ঐচ্ছিক)</label><input id="donSender" placeholder="যেমন: ইসমাইল / নাম প্রকাশে অনিচ্ছুক"></div>
+          <div><label for="donNote">মন্তব্য (ঐচ্ছিক)</label><input id="donNote" placeholder="যেমন: কেরানীগঞ্জ ইমার্জেন্সি ফান্ড"></div>
+        </div>
+        <div class="note">আপনার ডোনেশন জমা দেওয়ার পর সরাসরি হিসাবে যোগ হবে না; অ্যাডমিন অনুমোদন করলে মোট ডোনেশনে যুক্ত হবে।</div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeModal('donateModal')">বন্ধ করুন</button>
+          <button type="submit" class="btn-primary" style="background:#dc2626;color:#fff;">ডোনেশন তথ্য জমা দিন</button>
+        </div>
+      </form>
+
+      <div id="donationSummary" class="don-summary-grid"></div>
+
+      <div id="expenseAdminBox" style="display:none;margin-top:14px;padding-top:12px;border-top:1px dashed var(--border);">
+        <strong style="font-size:0.92rem;color:#b91c1c;">➖ ব্যয় যুক্ত করুন (শুধু অ্যাডমিন)</strong>
+        <form id="expenseForm" style="margin-top:8px;">
+          <div class="form-grid">
+            <div><label for="expAmount">ব্যয়ের পরিমাণ (৳) *</label><input id="expAmount" type="number" min="1" step="any" required placeholder="যেমন: 500"></div>
+            <div><label for="expTitle">খাত / বিবরণ *</label><input id="expTitle" required placeholder="যেমন: রক্তের ব্যাগ / ডোনার যাতায়াত"></div>
+          </div>
+          <div class="modal-footer" style="margin-top:8px;">
+            <button type="submit" class="btn-danger">ব্যয় যোগ করুন</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="don-tabs" id="donTabs">
+        <button type="button" class="don-tab active" data-dontab="approved">✅ অনুমোদিত ডোনেশন</button>
+        <button type="button" class="don-tab" data-dontab="pending">⏳ পেন্ডিং</button>
+        <button type="button" class="don-tab" data-dontab="expenses">🧾 ব্যয়ের হিসাব</button>
+      </div>
+      <div id="donationsLog" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const FIREBASE_WEB_CONFIG = {
+      apiKey: "AIzaSyBscLsl5JC6I2tQndi9N3CzEI4Gxb_tMFM",
+      authDomain: "donate-blood-safe-life.firebaseapp.com",
+      projectId: "donate-blood-safe-life",
+      appId: "1:389923437491:web:2acb55d17ba146d75b29c6"
+    };
+
+    const ADMIN_EMAIL = "insanemoni250@gmail.com";
+    const ADMIN_PASS_FALLBACK = "Insan_2000";
+    const STORAGE_KEY = "bd_directory_v8_5_approved";
+    const PENDING_KEY = "bd_directory_v8_5_pending";
+    const AUTH_KEY = "bd_directory_v8_5_auth";
+    const MOMENTS_KEY = "bd_directory_v8_7_moments";
+    const DONATIONS_KEY = "bd_directory_v8_15_donations";
+    const EXPENSES_KEY = "bd_directory_v8_15_expenses";
+
+    const DIVISIONS_DISTRICTS = {
+      "ঢাকা": ["ঢাকা", "ফরিদপুর", "গাজীপুর", "গোপালগঞ্জ", "কিশোরগঞ্জ", "মাদারীপুর", "মানিকগঞ্জ", "মুন্সীগঞ্জ", "নারায়ণগঞ্জ", "নরসিংদী", "রাজবাড়ী", "শরীয়তপুর", "টাঙ্গাইল"],
+      "খুলনা": ["বাগেরহাট", "চুয়াডাঙ্গা", "যশোর", "ঝিনাইদহ", "খুলনা", "কুষ্টিয়া", "মাগুরা", "মেহেরপুর", "নড়াইল", "সাতক্ষীরা"],
+      "চট্টগ্রাম": ["বান্দরবান", "ব্রাহ্মণবাড়িয়া", "চাঁদপুর", "চট্টগ্রাম", "কুমিল্লা", "কক্সবাজার", "ফেনী", "খাগড়াছড়ি", "লক্ষ্মীপুর", "নোয়াখালী", "রাঙ্গামাটি পার্বত্য"],
+      "রাজশাহী": ["বগুড়া", "জয়পুরহাট", "নওগাঁ", "নাটোর", "চাঁপাইনবাবগঞ্জ", "পাবনা", "রাজশাহী", "সিরাজগঞ্জ"],
+      "সিলেট": ["হবিগঞ্জ", "মৌলভীবাজার", "সুনামগঞ্জ", "সিলেট"],
+      "রংপুর": ["দিনাজপুর", "গাইবান্ধা", "কুড়িগ্রাম", "লালমনিরহাট", "নীলফামারী", "পঞ্চগড়", "রংপুর", "ঠাকুরগাঁও"],
+      "ময়মনসিংহ": ["জামালপুর", "ময়মনসিংহ", "নেত্রকোণা", "শেরপুর"],
+      "বরিশাল": ["বরগুনা", "বরিশাল", "ভোলা", "ঝালকাঠি", "পটুয়াখালী", "পিরোজপুর"]
+    };
+
+    const DEMO_RECORDS = [
+      { id: "demo-1", name: "মোঃ করিম উদ্দিন", phone: "01711000001", role: "প্রধান শিক্ষক", blood: "O+", division: "ঢাকা", district: "ঢাকা", thana: "কেরানীগঞ্জ", union: "খোলামোড়া", isDonor: true, status: "approved" },
+      { id: "demo-2", name: "নাজমুল হাসান", phone: "01811000002", role: "ইলেকট্রিশিয়ান", blood: "B+", division: "ঢাকা", district: "ঢাকা", thana: "কেরানীগঞ্জ", union: "জিনজিরা", isDonor: true, status: "approved" },
+      { id: "demo-3", name: "রফিকুল ইসলাম", phone: "01911000003", role: "রক্তদাতা / স্বেচ্ছাসেবক", blood: "A+", division: "চট্টগ্রাম", district: "চট্টগ্রাম", thana: "হাটহাজারী", union: "মেখল", isDonor: true, status: "approved" },
+      { id: "demo-4", name: "সাবিনা ইয়াসমিন", phone: "01611000004", role: "স্বাস্থ্যকর্মী", blood: "AB+", division: "সিলেট", district: "সিলেট", thana: "সদর", union: "খাদিমনগর", isDonor: true, status: "approved" }
+    ];
+
+    const $ = id => document.getElementById(id);
+    let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || [...DEMO_RECORDS];
+    let pending = JSON.parse(localStorage.getItem(PENDING_KEY) || "[]");
+    let auth = JSON.parse(localStorage.getItem(AUTH_KEY) || '{"isAdmin":false}');
+    let moments = JSON.parse(localStorage.getItem(MOMENTS_KEY) || "[]");
+    let donations = JSON.parse(localStorage.getItem(DONATIONS_KEY) || "[]");
+    let expenses = JSON.parse(localStorage.getItem(EXPENSES_KEY) || "[]");
+
+    let donorOnly = false;
+    let db = null;
+    let cloudListenersAttached = false;
+    let pubPhotoData = "";
+    let momPhotoData = "";
+    let selectedDonateAmt = "৳২০০";
+    let activeDonTab = "approved";
+
+    function saveApproved() { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
+    function savePending() { localStorage.setItem(PENDING_KEY, JSON.stringify(pending)); }
+    function saveAuth() { localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); }
+    function saveMoments() { localStorage.setItem(MOMENTS_KEY, JSON.stringify(moments)); }
+    function saveDonations() { localStorage.setItem(DONATIONS_KEY, JSON.stringify(donations)); }
+    function saveExpenses() { localStorage.setItem(EXPENSES_KEY, JSON.stringify(expenses)); }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function openModal(id) { $(id).classList.add("open"); }
+    function closeModal(id) { $(id).classList.remove("open"); }
+
+    function parseAmountNum(val) {
+      const cleaned = String(val || "").replace(/[^0-9.]/g, "");
+      const num = parseFloat(cleaned);
+      return Number.isFinite(num) && num > 0 ? num : 0;
+    }
+
+    function formatBdtAmount(val) {
+      const num = typeof val === "number" ? val : parseAmountNum(val);
+      return num > 0 ? `৳${num.toLocaleString("en-US")}` : String(val || "");
+    }
+
+    function populateSelectDivisions(selId, includeAll) {
+      const sel = $(selId);
+      const keys = Object.keys(DIVISIONS_DISTRICTS);
+      sel.innerHTML = (includeAll ? `<option value="">সব বিভাগ</option>` : "") +
+        keys.map(d => `<option value="${d}">${d}</option>`).join("");
+    }
+
+    function populateSelectDistricts(divId, distId, includeAll) {
+      const divVal = $(divId).value;
+      const dists = divVal ? (DIVISIONS_DISTRICTS[divVal] || []) : Object.values(DIVISIONS_DISTRICTS).flat();
+      $(distId).innerHTML = (includeAll ? `<option value="">সব জেলা</option>` : "") +
+        dists.map(d => `<option value="${d}">${d}</option>`).join("");
+    }
+
+    function renderDivisionTabs() {
+      const activeDiv = $("filterDivision").value;
+      const divs = ["", ...Object.keys(DIVISIONS_DISTRICTS)];
+      $("divisionTabs").innerHTML = divs.map(d => {
+        const count = d ? records.filter(r => r.division === d).length : records.length;
+        return `<button type="button" class="tab-btn ${activeDiv === d ? "active" : ""}" data-div="${d}">${d ? `${d} (${count})` : `সব বিভাগ (${count})`}</button>`;
+      }).join("");
+      $("divisionTabs").querySelectorAll(".tab-btn").forEach(btn => {
+        btn.onclick = () => {
+          $("filterDivision").value = btn.dataset.div;
+          populateSelectDistricts("filterDivision", "filterDistrict", true);
+          renderDivisionTabs();
+          renderDirectory();
+        };
+      });
+    }
+
+    function updateDashboard() {
+      const donors = records.filter(r => r.isDonor).length;
+      const divs = new Set(records.map(r => r.division)).size;
+      $("dashboardPanel").innerHTML = [
+        ["মোট অনুমোদিত", records.length],
+        ["রক্তদাতা", donors],
+        ["বিভাগ", divs],
+        ["অনুমোদনের অপেক্ষায়", pending.length]
+      ].map(([k, v]) => `<div class="stat-card"><span>${k}</span><b>${v}</b></div>`).join("");
+    }
+
+    function renderPendingPanel() {
+      const panel = $("pendingPanel");
+      if (!auth.isAdmin) {
+        panel.hidden = true;
+        panel.innerHTML = "";
+        return;
+      }
+      panel.hidden = false;
+      panel.innerHTML = `<h3>⏳ অ্যাডমিন প্যানেল: অনুমোদনের অপেক্ষায় (${pending.length})</h3>` +
+        (pending.length ? pending.map((r, i) => `
+          <div class="pending-item">
+            <div style="display:flex;align-items:center;gap:10px;">
+              ${r.photo ? `<img class="donor-avatar" style="width:48px;height:48px;flex:0 0 48px;" src="${r.photo}" alt="${escapeHtml(r.name)}">` : `<div class="donor-avatar donor-avatar-placeholder" style="width:48px;height:48px;flex:0 0 48px;font-size:1.2rem;">👤</div>`}
+              <div>
+                <strong>${escapeHtml(r.name)}</strong> ${r.blood ? `<span class="blood-badge">${escapeHtml(r.blood)}</span>` : ""}
+                <br><small>📞 ${escapeHtml(r.phone)} · ${escapeHtml(r.union)}, ${escapeHtml(r.thana)}, ${escapeHtml(r.district)}, ${escapeHtml(r.division)}${r.location ? ` · 📍 ${escapeHtml(r.location)}` : ""}</small>
+              </div>
+            </div>
+            <div class="pending-actions">
+              <button type="button" class="approve-btn" data-approve="${i}">✓ অনুমোদন করুন</button>
+              <button type="button" class="reject-btn" data-reject="${i}">✕ বাতিল</button>
+            </div>
+          </div>
+        `).join("") : `<p class="privacy-note" style="margin-top:6px;">কোনো নতুন তথ্য অনুমোদনের অপেক্ষায় নেই।</p>`);
+
+      panel.querySelectorAll("[data-approve]").forEach(btn => {
+        btn.onclick = async () => {
+          const idx = Number(btn.dataset.approve);
+          const item = pending[idx];
+          if (!item) return;
+          const approved = { ...item, status: "approved", approvedAt: Date.now() };
+          delete approved._docId;
+
+          if (db) {
+            try {
+              const docRef = await db.collection("directory").add(approved);
+              approved.id = docRef.id;
+              if (item._docId) await db.collection("pendingSubmissions").doc(item._docId).delete();
+            } catch (e) {
+              console.warn("Cloud approve:", e);
+              showToast("ক্লাউডে অনুমোদনে সমস্যা হয়েছে");
+            }
+          }
+          records.unshift(approved);
+          pending.splice(idx, 1);
+          saveApproved();
+          savePending();
+          refreshAll();
+          showToast("তথ্য অনুমোদন করে ডিরেক্টরিতে প্রকাশ করা হয়েছে");
+        };
+      });
+
+      panel.querySelectorAll("[data-reject]").forEach(btn => {
+        btn.onclick = async () => {
+          const idx = Number(btn.dataset.reject);
+          const item = pending[idx];
+          if (db && item && item._docId) {
+            try { await db.collection("pendingSubmissions").doc(item._docId).delete(); } catch (e) { console.warn("Cloud delete:", e); }
+          }
+          pending.splice(idx, 1);
+          savePending();
+          refreshAll();
+          showToast("জমা তথ্য বাতিল করা হয়েছে");
+        };
+      });
+    }
+
+    function renderDirectory() {
+      const divVal = $("filterDivision").value;
+      const distVal = $("filterDistrict").value;
+      const bloodVal = $("filterBlood").value;
+      const q = $("searchInput").value.trim().toLowerCase();
+
+      const filtered = records.filter(r => {
+        if (divVal && r.division !== divVal) return false;
+        if (distVal && r.district !== distVal) return false;
+        if (bloodVal && r.blood !== bloodVal) return false;
+        if (donorOnly && !r.isDonor) return false;
+        if (q) {
+          const hay = `${r.name} ${r.role} ${r.phone} ${r.division} ${r.district} ${r.thana} ${r.union} ${r.blood}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      $("resultCount").textContent = `মোট ${filtered.length} জন পাওয়া গেছে`;
+      const grid = $("directoryGrid");
+      const empty = $("emptyState");
+
+      if (!filtered.length) {
+        grid.innerHTML = "";
+        empty.style.display = "block";
+        return;
+      }
+      empty.style.display = "none";
+      grid.innerHTML = filtered.map(r => `
+        <article class="card">
+          <div>
+            <div class="donor-profile">
+              ${r.photo ? `<img class="donor-avatar" src="${r.photo}" alt="${escapeHtml(r.name)}">` : `<div class="donor-avatar donor-avatar-placeholder" aria-label="ছবি নেই">👤</div>`}
+              <div class="donor-name-wrap">
+                <div class="card-top">
+                  <div class="card-name">${escapeHtml(r.name)}</div>
+                  ${r.blood ? `<span class="blood-badge">${escapeHtml(r.blood)}</span>` : ""}
+                </div>
+              </div>
+            </div>
+            <div class="card-role">${escapeHtml(r.role)}</div>
+            <div class="card-loc">${escapeHtml(r.union)}, ${escapeHtml(r.thana)}<br>${escapeHtml(r.district)} জেলা, ${escapeHtml(r.division)} বিভাগ${r.location ? `<br>📍 ${escapeHtml(r.location)}` : ""}</div>
+            ${r.isDonor ? `<span class="donor-label">🩸 স্বেচ্ছায় রক্তদাতা</span> ` : ""}
+            <span class="verified-label">✓ অনুমোদিত</span>
+          </div>
+          <div class="card-actions">
+            <a class="call-link" href="tel:${escapeHtml(r.phone)}">📞 ${escapeHtml(r.phone)}</a>
+            <a class="wa-link" target="_blank" rel="noopener" href="https://wa.me/${encodeURIComponent(String(r.phone).replace(/\D/g, ""))}">WhatsApp</a>
+            <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([r.location, r.union, r.thana, r.district, r.division, "Bangladesh"].filter(Boolean).join(", "))}">🗺️ ম্যাপ</a>
+            <button type="button" class="moment-btn" data-moment-name="${escapeHtml(r.name)}" data-moment-blood="${escapeHtml(r.blood || "")}" data-moment-place="${escapeHtml([r.union, r.thana, r.district].filter(Boolean).join(", "))}">📸 মোমেন্ট শেয়ার</button>
+            ${auth.isAdmin ? `<button type="button" class="btn-danger" data-del-id="${escapeHtml(r.id)}" data-doc-id="${escapeHtml(r._docId || r.id)}">ডিলিট</button>` : ""}
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll("[data-del-id]").forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.dataset.delId;
+          const docId = btn.dataset.docId;
+          if (db && docId && !String(docId).startsWith("demo-")) {
+            try { await db.collection("directory").doc(docId).delete(); } catch (e) { console.warn("Cloud delete directory:", e); }
+          }
+          records = records.filter(x => String(x.id) !== id);
+          saveApproved();
+          refreshAll();
+          showToast("তথ্য মুছে ফেলা হয়েছে");
+        };
+      });
+    }
+
+    function openMomentModal(prefillName = "", prefillBlood = "", prefillPlace = "") {
+      momPhotoData = "";
+      $("momentForm").reset();
+      $("momDonorName").value = prefillName;
+      $("momBlood").value = prefillBlood;
+      $("momPlace").value = prefillPlace;
+      $("momDate").value = new Date().toISOString().slice(0, 10);
+      $("momPhotoPreview").hidden = true;
+      $("momPhotoPreview").removeAttribute("src");
+      openModal("momentModal");
+    }
+
+    function renderMoments() {
+      const pendingPanel = $("momentsPendingPanel");
+      const grid = $("momentsGrid");
+      const pendingMoments = moments.filter(m => m.status === "pending");
+      const approvedMoments = moments.filter(m => m.status === "approved");
+
+      if (auth.isAdmin) {
+        pendingPanel.hidden = false;
+        pendingPanel.innerHTML = `<h3>⏳ মোমেন্ট অনুমোদন (${pendingMoments.length})</h3>` +
+          (pendingMoments.length ? pendingMoments.map(m => `
+            <div class="pending-item">
+              <div style="display:flex;align-items:center;gap:10px;">
+                ${m.photo ? `<img class="donor-avatar" style="width:52px;height:52px;border-radius:10px;" src="${m.photo}" alt="${escapeHtml(m.donorName)}">` : ""}
+                <div>
+                  <strong>${escapeHtml(m.donorName)}</strong> ${m.blood ? `<span class="blood-badge">${escapeHtml(m.blood)}</span>` : ""}
+                  <br><small>${escapeHtml(m.date || "")} · ${escapeHtml(m.place || "")}</small>
+                  <div style="font-size:.86rem;margin-top:2px;">${escapeHtml(m.note)}</div>
+                </div>
+              </div>
+              <div class="pending-actions">
+                <button type="button" class="approve-btn" data-mom-approve="${escapeHtml(m.id)}">✓ অনুমোদন</button>
+                <button type="button" class="reject-btn" data-mom-reject="${escapeHtml(m.id)}">✕ বাতিল</button>
+              </div>
+            </div>
+          `).join("") : `<p class="privacy-note" style="margin-top:6px;">অনুমোদনের অপেক্ষায় কোনো মোমেন্ট নেই।</p>`);
+
+        pendingPanel.querySelectorAll("[data-mom-approve]").forEach(btn => {
+          btn.onclick = async () => {
+            const target = moments.find(x => x.id === btn.dataset.momApprove);
+            if (!target) return;
+            const approvedAt = Date.now();
+            if (db && target._docId) {
+              try { await db.collection("donationMoments").doc(target._docId).update({ status: "approved", approvedAt }); } catch (e) { console.warn("Cloud moment approve:", e); }
+            }
+            target.status = "approved";
+            target.approvedAt = approvedAt;
+            saveMoments();
+            renderMoments();
+            showToast("মোমেন্ট অনুমোদিত হয়েছে");
+          };
+        });
+
+        pendingPanel.querySelectorAll("[data-mom-reject]").forEach(btn => {
+          btn.onclick = async () => {
+            const target = moments.find(x => x.id === btn.dataset.momReject);
+            if (db && target && target._docId) {
+              try { await db.collection("donationMoments").doc(target._docId).delete(); } catch (e) { console.warn("Cloud moment reject:", e); }
+            }
+            moments = moments.filter(x => x.id !== btn.dataset.momReject);
+            saveMoments();
+            renderMoments();
+            showToast("মোমেন্ট বাতিল করা হয়েছে");
+          };
+        });
+      } else {
+        pendingPanel.hidden = true;
+        pendingPanel.innerHTML = "";
+      }
+
+      grid.innerHTML = approvedMoments.length ? approvedMoments.map(m => `
+        <article class="moment-card">
+          ${m.photo ? `<img class="moment-photo" src="${m.photo}" alt="${escapeHtml(m.donorName)}-এর রক্তদানের মুহূর্ত">` : ""}
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong>${escapeHtml(m.donorName)}</strong>
+            ${m.blood ? `<span class="blood-badge">${escapeHtml(m.blood)}</span>` : ""}
+          </div>
+          <div class="moment-meta">${escapeHtml(m.date || "")}${m.place ? ` · ${escapeHtml(m.place)}` : ""}</div>
+          <p class="moment-note">${escapeHtml(m.note)}</p>
+          ${auth.isAdmin ? `<button type="button" class="btn-danger" data-mom-del="${escapeHtml(m.id)}">মুছুন</button>` : ""}
+        </article>
+      `).join("") : `<p class="privacy-note">এখনো কোনো রক্তদানের মোমেন্ট অনুমোদিত হয়নি। নতুন মোমেন্ট পাঠালে অ্যাডমিন লগইন করে অনুমোদন দিলে এখানে দেখাবে।</p>`;
+
+      grid.querySelectorAll("[data-mom-del]").forEach(btn => {
+        btn.onclick = async () => {
+          const target = moments.find(x => x.id === btn.dataset.momDel);
+          if (db && target && target._docId) {
+            try { await db.collection("donationMoments").doc(target._docId).delete(); } catch (e) { console.warn("Cloud moment delete:", e); }
+          }
+          moments = moments.filter(x => x.id !== btn.dataset.momDel);
+          saveMoments();
+          renderMoments();
+          showToast("মোমেন্ট মুছে ফেলা হয়েছে");
+        };
+      });
+    }
+
+    function renderDonationSummary() {
+      const el = $("donationSummary");
+      if (!el) return;
+      const approvedList = donations.filter(d => d.status === "approved");
+      const pendingList = donations.filter(d => d.status !== "approved");
+      const totalDonated = approvedList.reduce((sum, d) => sum + parseAmountNum(d.amount), 0);
+      const totalExpense = expenses.reduce((sum, x) => sum + parseAmountNum(x.amount), 0);
+      const balance = totalDonated - totalExpense;
+
+      el.innerHTML = `
+        <div class="don-stat"><span>মোট ডোনেশন</span><b>${formatBdtAmount(totalDonated) || "৳0"}</b></div>
+        <div class="don-stat exp"><span>মোট ব্যয়</span><b>${formatBdtAmount(totalExpense) || "৳0"}</b></div>
+        <div class="don-stat bal"><span>অবশিষ্ট তহবিল</span><b>${formatBdtAmount(balance) || "৳0"}</b></div>
+        <div class="don-stat"><span>পেন্ডিং</span><b>${pendingList.length}</b></div>
+      `;
+    }
+
+    function renderDonationsLog() {
+      renderDonationSummary();
+      const expBox = $("expenseAdminBox");
+      if (expBox) expBox.style.display = auth.isAdmin ? "block" : "none";
+
+      const el = $("donationsLog");
+      if (!el) return;
+
+      if (activeDonTab === "pending") {
+        const list = donations.filter(d => d.status !== "approved");
+        if (!list.length) {
+          el.innerHTML = `<p class="privacy-note">অনুমোদনের অপেক্ষায় কোনো ডোনেশন নেই।</p>`;
+          return;
+        }
+        el.innerHTML = list.map(d => `
+          <div class="don-item pending">
+            <div>
+              <strong>${escapeHtml(d.sender || "বেনামী")}</strong> · <span class="blood-badge">${escapeHtml(d.amount || "")}</span>
+              <br><small>TrxID: ${escapeHtml(d.trx || "")}${d.note ? ` · ${escapeHtml(d.note)}` : ""}</small>
+            </div>
+            ${auth.isAdmin ? `
+              <div class="pending-actions">
+                <button type="button" class="approve-btn" data-don-approve="${escapeHtml(d.id)}">✓ অনুমোদন</button>
+                <button type="button" class="reject-btn" data-don-reject="${escapeHtml(d.id)}">✕ বাতিল</button>
+              </div>
+            ` : `<small style="color:#92400e;font-weight:600;">অ্যাডমিন যাচাইাধীন</small>`}
+          </div>
+        `).join("");
+
+        el.querySelectorAll("[data-don-approve]").forEach(btn => {
+          btn.onclick = async () => {
+            const target = donations.find(x => x.id === btn.dataset.donApprove);
+            if (!target) return;
+            const approvedAt = Date.now();
+            if (db && target._docId) {
+              try { await db.collection("donations").doc(target._docId).update({ status: "approved", approvedAt }); } catch (e) { console.warn("Cloud don approve:", e); }
+            }
+            target.status = "approved";
+            target.approvedAt = approvedAt;
+            saveDonations();
+            renderDonationsLog();
+            showToast("ডোনেশন অনুমোদিত হয়েছে এবং সামারিতে যুক্ত হয়েছে");
+          };
+        });
+        el.querySelectorAll("[data-don-reject]").forEach(btn => {
+          btn.onclick = async () => {
+            const target = donations.find(x => x.id === btn.dataset.donReject);
+            if (db && target && target._docId) {
+              try { await db.collection("donations").doc(target._docId).delete(); } catch (e) { console.warn("Cloud don reject:", e); }
+            }
+            donations = donations.filter(x => x.id !== btn.dataset.donReject);
+            saveDonations();
+            renderDonationsLog();
+            showToast("ডোনেশন রিকোয়েস্ট বাতিল করা হয়েছে");
+          };
+        });
+        return;
+      }
+
+      if (activeDonTab === "expenses") {
+        if (!expenses.length) {
+          el.innerHTML = `<p class="privacy-note">এখনো কোনো ব্যয়ের হিসাব যুক্ত হয়নি।</p>`;
+          return;
+        }
+        el.innerHTML = expenses.map(x => `
+          <div class="don-item">
+            <div>
+              <strong>${escapeHtml(x.title || "ব্যয়")}</strong> · <span class="blood-badge">-${escapeHtml(x.amount || "")}</span>
+              <br><small>${new Date(x.createdAt || Date.now()).toLocaleDateString("bn-BD")}</small>
+            </div>
+            ${auth.isAdmin ? `<button type="button" class="btn-danger" data-exp-del="${escapeHtml(x.id)}">মুছুন</button>` : ""}
+          </div>
+        `).join("");
+
+        el.querySelectorAll("[data-exp-del]").forEach(btn => {
+          btn.onclick = async () => {
+            const target = expenses.find(x => x.id === btn.dataset.expDel);
+            if (db && target && target._docId) {
+              try { await db.collection("expenses").doc(target._docId).delete(); } catch (e) { console.warn("Cloud exp delete:", e); }
+            }
+            expenses = expenses.filter(x => x.id !== btn.dataset.expDel);
+            saveExpenses();
+            renderDonationsLog();
+            showToast("ব্যয় মুছে ফেলা হয়েছে");
+          };
+        });
+        return;
+      }
+
+      const approved = donations.filter(d => d.status === "approved");
+      if (!approved.length) {
+        el.innerHTML = `<p class="privacy-note">এখনো কোনো অনুমোদিত ডোনেশন নেই।</p>`;
+        return;
+      }
+      el.innerHTML = approved.map(d => `
+        <div class="don-item">
+          <div>
+            <strong>${escapeHtml(d.sender || "বেনামী")}</strong> · <span class="blood-badge">+${escapeHtml(d.amount || "")}</span>
+            <br><small>TrxID: ${escapeHtml(d.trx || "")}${d.note ? ` · ${escapeHtml(d.note)}` : ""}</small>
+          </div>
+          ${auth.isAdmin ? `<button type="button" class="btn-danger" data-don-del="${escapeHtml(d.id)}">মুছুন</button>` : ""}
+        </div>
+      `).join("");
+
+      el.querySelectorAll("[data-don-del]").forEach(btn => {
+        btn.onclick = async () => {
+          const target = donations.find(x => x.id === btn.dataset.donDel);
+          if (db && target && target._docId) {
+            try { await db.collection("donations").doc(target._docId).delete(); } catch (e) { console.warn("Cloud don delete:", e); }
+          }
+          donations = donations.filter(x => x.id !== btn.dataset.donDel);
+          saveDonations();
+          renderDonationsLog();
+          showToast("ডোনেশন মুছে ফেলা হয়েছে");
+        };
+      });
+    }
+
+    function attachFirestoreListeners() {
+      if (!db || cloudListenersAttached) return;
+      cloudListenersAttached = true;
+
+      db.collection("directory").onSnapshot(snap => {
+        const list = snap.docs.map(d => ({ id: d.id, _docId: d.id, ...d.data(), status: "approved" }));
+        if (list.length) {
+          records = list;
+          saveApproved();
+          refreshAll();
+        }
+      }, err => console.warn("directory snapshot:", err));
+
+      db.collection("donationMoments").onSnapshot(snap => {
+        const list = snap.docs.map(d => ({ id: d.id, _docId: d.id, ...d.data() }));
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        moments = list;
+        saveMoments();
+        renderMoments();
+      }, err => console.warn("moments snapshot:", err));
+
+      db.collection("donations").onSnapshot(snap => {
+        const list = snap.docs.map(d => ({ id: d.id, _docId: d.id, ...d.data() }));
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        donations = list;
+        saveDonations();
+        renderDonationsLog();
+      }, err => console.warn("donations snapshot:", err));
+
+      db.collection("expenses").onSnapshot(snap => {
+        const list = snap.docs.map(d => ({ id: d.id, _docId: d.id, ...d.data() }));
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        expenses = list;
+        saveExpenses();
+        renderDonationsLog();
+      }, err => console.warn("expenses snapshot:", err));
+
+      if (auth.isAdmin) {
+        db.collection("pendingSubmissions").onSnapshot(snap => {
+          pending = snap.docs.map(d => ({ _docId: d.id, ...d.data() }));
+          savePending();
+          refreshAll();
+        }, err => console.warn("pending snapshot:", err));
+      }
+    }
+
+    function syncAuthUI() {
+      if (auth.isAdmin) {
+        $("roleBadge").textContent = "অ্যাডমিন মোড";
+        $("authBtn").textContent = "লগআউট";
+        $("exportJsonBtn").style.display = "inline-block";
+        $("editorScopeInfo").textContent = "অ্যাডমিন সক্রিয়: নতুন তথ্য অনুমোদন বা ডিলিট করতে পারবেন";
+      } else {
+        $("roleBadge").textContent = "দর্শক মোড (Viewer)";
+        $("authBtn").textContent = "অ্যাডমিন লগইন";
+        $("exportJsonBtn").style.display = "none";
+        $("editorScopeInfo").textContent = "তথ্য জমা দিতে উপরের 'ডোনার / তথ্য জমা দিন' বাটনে ক্লিক করুন";
+      }
+      refreshAll();
+      renderMoments();
+      renderDonationsLog();
+      if (db && auth.isAdmin) {
+        db.collection("pendingSubmissions").onSnapshot(snap => {
+          pending = snap.docs.map(d => ({ _docId: d.id, ...d.data() }));
+          savePending();
+          refreshAll();
+        }, err => console.warn("pending snapshot:", err));
+      }
+    }
+
+    function refreshAll() {
+      renderDivisionTabs();
+      updateDashboard();
+      renderPendingPanel();
+      renderDirectory();
+    }
+
+    // Event Listeners
+    $("publicSubmitBtn").onclick = () => {
+      pubPhotoData = "";
+      $("pubPhoto").value = "";
+      $("pubPhotoPreview").hidden = true;
+      $("pubPhotoPreview").removeAttribute("src");
+      openModal("publicSubmitModal");
+    };
+
+    $("pubPhoto").addEventListener("change", () => {
+      const file = $("pubPhoto").files && $("pubPhoto").files[0];
+      if (!file) { pubPhotoData = ""; $("pubPhotoPreview").hidden = true; return; }
+      if (!file.type.startsWith("image/")) { showToast("শুধু ছবির ফাইল নির্বাচন করুন"); $("pubPhoto").value = ""; return; }
+      if (file.size > 8 * 1024 * 1024) { showToast("ছবির সাইজ ৮ MB-এর কম হতে হবে"); $("pubPhoto").value = ""; return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const max = 480;
+          const scale = Math.min(1, max / Math.max(img.width, img.height));
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          pubPhotoData = canvas.toDataURL("image/jpeg", 0.78);
+          $("pubPhotoPreview").src = pubPhotoData;
+          $("pubPhotoPreview").hidden = false;
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $("pubDivision").onchange = () => populateSelectDistricts("pubDivision", "pubDistrict", false);
+
+    function detectDivisionFromText(text) {
+      const t = String(text || "").toLowerCase();
+      const map = {
+        "ঢাকা": ["dhaka", "ঢাকা", "gazipur", "narayanganj", "tangail", "faridpur", "manikganj", "munshiganj", "narsingdi"],
+        "চট্টগ্রাম": ["chattogram", "chittagong", "চট্টগ্রাম", "cumilla", "comilla", "cox", "noakhali", "feni", "chandpur"],
+        "সিলেট": ["sylhet", "সিলেট", "moulvibazar", "habiganj", "sunamganj"],
+        "খুলনা": ["khulna", "খুলনা", "jessore", "jashore", "satkhira", "kushtia", "bagerhat"],
+        "রাজশাহী": ["rajshahi", "রাজশাহী", "bogura", "bogra", "pabna", "naogaon", "natore"],
+        "রংপুর": ["rangpur", "রংপুর", "dinajpur", "kurigram", "gaibandha", "nilphamari"],
+        "ময়মনসিংহ": ["mymensingh", "ময়মনসিংহ", "jamalpur", "netrokona", "sherpur"],
+        "বরিশাল": ["barishal", "barisal", "বরিশাল", "bhola", "patuakhali", "pirojpur"]
+      };
+      for (const [div, keys] of Object.entries(map)) {
+        if (keys.some(k => t.includes(k))) return div;
+      }
+      return "";
+    }
+
+    $("pubUseLocationBtn").onclick = () => {
+      if (!navigator.geolocation) { showToast("এই ব্রাউজারে লোকেশন সাপোর্ট নেই"); return; }
+      showToast("লোকেশন নেওয়া হচ্ছে...");
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const { latitude, longitude } = pos.coords;
+        let text = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+        try {
+          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=14`);
+          if (res.ok) {
+            const data = await res.json();
+            const addr = data.address || {};
+            const area = [addr.road, addr.suburb, addr.town, addr.city, addr.county].filter(Boolean).join(", ");
+            if (area) text = `${area} (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`;
+            const matchedDiv = detectDivisionFromText(`${data.display_name || ""} ${addr.state || ""}`);
+            if (matchedDiv) {
+              $("pubDivision").value = matchedDiv;
+              populateSelectDistricts("pubDivision", "pubDistrict", false);
+            }
+          }
+        } catch (_) {}
+        $("pubLocation").value = text;
+        showToast("লোকেশন যুক্ত হয়েছে");
+      }, () => showToast("লোকেশন অনুমতি দেওয়া হয়নি"), { enableHighAccuracy: true, timeout: 10000 });
+    };
+
+    $("publicSubmitForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const payload = {
+        id: "sub-" + Date.now(),
+        name: $("pubName").value.trim(),
+        phone: $("pubPhone").value.trim(),
+        role: $("pubRole").value.trim(),
+        blood: $("pubBlood").value,
+        division: $("pubDivision").value,
+        district: $("pubDistrict").value,
+        thana: $("pubThana").value.trim(),
+        union: $("pubUnion").value.trim(),
+        location: ($("pubLocation") ? $("pubLocation").value.trim() : ""),
+        lastDonation: $("pubLastDonation").value,
+        isDonor: $("pubIsDonor").checked,
+        photo: pubPhotoData,
+        status: "pending",
+        createdAt: Date.now()
+      };
+      if (db) {
+        try {
+          const docRef = await db.collection("pendingSubmissions").add(payload);
+          payload._docId = docRef.id;
+        } catch (err) { console.warn("Cloud submit:", err); }
+      }
+      pending.unshift(payload);
+      savePending();
+      closeModal("publicSubmitModal");
+      e.target.reset();
+      pubPhotoData = "";
+      $("pubPhotoPreview").hidden = true;
+      $("pubPhotoPreview").removeAttribute("src");
+      refreshAll();
+      showToast("আপনার তথ্য জমা হয়েছে; অ্যাডমিন অনুমোদনের পর প্রকাশ হবে");
+    };
+
+    $("openMomentBtn").onclick = () => openMomentModal();
+
+    $("momPhoto").addEventListener("change", () => {
+      const file = $("momPhoto").files && $("momPhoto").files[0];
+      if (!file) { momPhotoData = ""; $("momPhotoPreview").hidden = true; return; }
+      if (!file.type.startsWith("image/")) { showToast("শুধু ছবির ফাইল নির্বাচন করুন"); $("momPhoto").value = ""; return; }
+      if (file.size > 8 * 1024 * 1024) { showToast("ছবির সাইজ ৮ MB-এর কম হতে হবে"); $("momPhoto").value = ""; return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const max = 640;
+          const scale = Math.min(1, max / Math.max(img.width, img.height));
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          momPhotoData = canvas.toDataURL("image/jpeg", 0.78);
+          $("momPhotoPreview").src = momPhotoData;
+          $("momPhotoPreview").hidden = false;
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $("momentForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const item = {
+        id: "mom-" + Date.now(),
+        donorName: $("momDonorName").value.trim(),
+        blood: $("momBlood").value,
+        date: $("momDate").value,
+        place: $("momPlace").value.trim(),
+        note: $("momNote").value.trim(),
+        photo: momPhotoData,
+        status: "pending",
+        createdAt: Date.now()
+      };
+      if (db) {
+        try {
+          const docRef = await db.collection("donationMoments").add(item);
+          item._docId = docRef.id;
+        } catch (err) { console.warn("Cloud moment:", err); }
+      }
+      moments.unshift(item);
+      saveMoments();
+      closeModal("momentModal");
+      momPhotoData = "";
+      renderMoments();
+      showToast("আপনার মোমেন্ট পাঠানো হয়েছে; অ্যাডমিন অনুমোদনের পর দেখাবে");
+    };
+
+    $("directoryGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-moment-name]");
+      if (!btn) return;
+      openMomentModal(btn.dataset.momentName || "", btn.dataset.momentBlood || "", btn.dataset.momentPlace || "");
+    });
+
+    $("authBtn").onclick = async () => {
+      if (auth.isAdmin) {
+        auth = { isAdmin: false };
+        saveAuth();
+        if (window.firebase && firebase.apps && firebase.apps.length && firebase.auth) {
+          try { await firebase.auth().signOut(); } catch (_) {}
+        }
+        syncAuthUI();
+        showToast("লগআউট সম্পন্ন হয়েছে");
+      } else {
+        $("adminEmail").value = ADMIN_EMAIL;
+        $("adminPassword").value = "";
+        openModal("loginModal");
+      }
+    };
+
+    $("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const email = ($("adminEmail").value || "").trim().toLowerCase();
+      const pass = $("adminPassword").value || "";
+      if (email !== ADMIN_EMAIL.toLowerCase()) {
+        showToast("শুধুমাত্র insanemoni250@gmail.com অ্যাডমিন হিসেবে লগইন করতে পারবে");
+        return;
+      }
+      let authed = false;
+      if (window.firebase && firebase.apps && firebase.apps.length && FIREBASE_WEB_CONFIG.apiKey && firebase.auth) {
+        try {
+          await firebase.auth().signInWithEmailAndPassword(email, pass);
+          authed = true;
+        } catch (err) {
+          if (pass === ADMIN_PASS_FALLBACK) {
+            authed = true;
+          } else {
+            showToast("লগইন ব্যর্থ: " + (err.message || "ভুল ইমেইল বা পাসওয়ার্ড"));
+            return;
+          }
+        }
+      } else {
+        if (pass !== ADMIN_PASS_FALLBACK) {
+          showToast("ভুল পাসওয়ার্ড!");
+          return;
+        }
+        authed = true;
+      }
+      if (!authed) return;
+      auth = { isAdmin: true, email };
+      saveAuth();
+      closeModal("loginModal");
+      syncAuthUI();
+      showToast("অ্যাডমিন মোড চালু হয়েছে");
+    };
+
+    $("filterDivision").onchange = () => {
+      populateSelectDistricts("filterDivision", "filterDistrict", true);
+      renderDivisionTabs();
+      renderDirectory();
+    };
+    $("filterDistrict").onchange = renderDirectory;
+    $("filterBlood").onchange = renderDirectory;
+    $("searchInput").oninput = renderDirectory;
+
+    function updateLocationChip(text) {
+      const el = $("locationStatus");
+      if (!text) { el.hidden = true; el.textContent = ""; return; }
+      el.hidden = false;
+      el.textContent = text;
+    }
+
+    $("useLocationBtn").onclick = () => {
+      if (!navigator.geolocation) { showToast("এই ব্রাউজারে লোকেশন সাপোর্ট নেই"); return; }
+      updateLocationChip("⏳ লোকেশন খোঁজা হচ্ছে...");
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const { latitude, longitude } = pos.coords;
+        let label = `📍 ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+        try {
+          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=10`);
+          if (res.ok) {
+            const data = await res.json();
+            const addr = data.address || {};
+            const area = addr.suburb || addr.town || addr.city || addr.county || addr.state || "";
+            const matchedDiv = detectDivisionFromText(`${data.display_name || ""} ${addr.state || ""}`);
+            if (matchedDiv) {
+              $("filterDivision").value = matchedDiv;
+              populateSelectDistricts("filterDivision", "filterDistrict", true);
+              refreshAll();
+            }
+            if (area) label = `📍 বর্তমান এলাকা: ${area}${matchedDiv ? ` (${matchedDiv})` : ""}`;
+          }
+        } catch (_) {}
+        updateLocationChip(label);
+        showToast("লোকেশন আপডেট হয়েছে");
+      }, () => { updateLocationChip(""); showToast("লোকেশন অনুমতি দেওয়া হয়নি বা পাওয়া যায়নি"); }, { enableHighAccuracy: true, timeout: 10000 });
+    };
+
+    function resetFilters() {
+      $("filterDivision").value = "";
+      populateSelectDistricts("filterDivision", "filterDistrict", true);
+      $("filterBlood").value = "";
+      $("searchInput").value = "";
+      donorOnly = false;
+      updateLocationChip("");
+      $("donorOnlyBtn").classList.remove("active");
+      refreshAll();
+    }
+    $("resetFilterBtn").onclick = resetFilters;
+    $("emptyResetBtn").onclick = resetFilters;
+
+    $("donorOnlyBtn").onclick = () => {
+      donorOnly = !donorOnly;
+      $("donorOnlyBtn").classList.toggle("active", donorOnly);
+      renderDirectory();
+    };
+    $("dashboardBtn").onclick = () => {
+      $("dashboardPanel").hidden = !$("dashboardPanel").hidden;
+      updateDashboard();
+    };
+    $("pdfBtn").onclick = () => window.print();
+    $("themeBtn").onclick = () => {
+      document.body.classList.toggle("dark");
+      $("themeBtn").textContent = document.body.classList.contains("dark") ? "☀️ Light" : "🌙 Dark";
+    };
+    $("exportJsonBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify({ approved: records, pending, moments, donations, expenses }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "blood-directory-backup.json";
+      a.click();
+    };
+
+    $("donTabs").querySelectorAll(".don-tab").forEach(btn => {
+      btn.onclick = () => {
+        $("donTabs").querySelectorAll(".don-tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeDonTab = btn.dataset.dontab;
+        renderDonationsLog();
+      };
+    });
+
+    $("openDonateBtn").onclick = () => {
+      if ($("donAmount") && !parseAmountNum($("donAmount").value)) $("donAmount").value = 200;
+      activeDonTab = auth.isAdmin && donations.some(d => d.status !== "approved") ? "pending" : "approved";
+      $("donTabs").querySelectorAll(".don-tab").forEach(b => b.classList.toggle("active", b.dataset.dontab === activeDonTab));
+      renderDonationsLog();
+      openModal("donateModal");
+    };
+
+    $("donateAmounts").querySelectorAll(".amount-chip").forEach(btn => {
+      btn.onclick = () => {
+        $("donateAmounts").querySelectorAll(".amount-chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedDonateAmt = btn.dataset.amt;
+        const num = parseAmountNum(selectedDonateAmt);
+        if ($("donAmount") && num > 0) $("donAmount").value = num;
+      };
+    });
+
+    if ($("donAmount")) {
+      $("donAmount").oninput = () => {
+        const num = parseAmountNum($("donAmount").value);
+        selectedDonateAmt = num > 0 ? formatBdtAmount(num) : "";
+        $("donateAmounts").querySelectorAll(".amount-chip").forEach(b => {
+          b.classList.toggle("active", parseAmountNum(b.dataset.amt) === num);
+        });
+      };
+    }
+
+    $("donateModal").querySelectorAll("[data-copy]").forEach(btn => {
+      btn.onclick = async () => {
+        const txt = $(btn.dataset.copy)?.textContent || "";
+        try { await navigator.clipboard.writeText(txt); } catch (_) {}
+        showToast("নম্বর কপি হয়েছে: " + txt);
+      };
+    });
+
+    $("donateForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const amtNum = parseAmountNum($("donAmount") ? $("donAmount").value : selectedDonateAmt);
+      if (!amtNum) { showToast("সঠিক টাকার পরিমাণ লিখুন"); return; }
+      const item = {
+        id: "don-" + Date.now(),
+        sender: $("donSender").value.trim() || "নাম প্রকাশে অনিচ্ছুক",
+        trx: $("donTrx").value.trim(),
+        note: $("donNote").value.trim(),
+        amount: formatBdtAmount(amtNum),
+        status: "pending",
+        createdAt: Date.now()
+      };
+      if (db) {
+        try {
+          const docRef = await db.collection("donations").add(item);
+          item._docId = docRef.id;
+        } catch (err) { console.warn("Cloud don submit:", err); }
+      }
+      donations.unshift(item);
+      saveDonations();
+      e.target.reset();
+      if ($("donAmount")) $("donAmount").value = 200;
+      renderDonationsLog();
+      showToast("ডোনেশন পাঠানো হয়েছে; অ্যাডমিন অনুমোদনের পর হিসাবে যুক্ত হবে");
+    };
+
+    $("expenseForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!auth.isAdmin) { showToast("শুধুমাত্র অ্যাডমিন ব্যয় যোগ করতে পারবেন"); return; }
+      const amtNum = parseAmountNum($("expAmount").value);
+      if (!amtNum) { showToast("সঠিক ব্যয়ের পরিমাণ লিখুন"); return; }
+      const item = {
+        id: "exp-" + Date.now(),
+        title: $("expTitle").value.trim(),
+        amount: formatBdtAmount(amtNum),
+        createdAt: Date.now()
+      };
+      if (db) {
+        try {
+          const docRef = await db.collection("expenses").add(item);
+          item._docId = docRef.id;
+        } catch (err) { console.warn("Cloud exp submit:", err); }
+      }
+      expenses.unshift(item);
+      saveExpenses();
+      e.target.reset();
+      activeDonTab = "expenses";
+      $("donTabs").querySelectorAll(".don-tab").forEach(b => b.classList.toggle("active", b.dataset.dontab === "expenses"));
+      renderDonationsLog();
+      showToast("ব্যয় হিসাব যুক্ত হয়েছে");
+    };
+
+    // Init
+    populateSelectDivisions("filterDivision", true);
+    populateSelectDistricts("filterDivision", "filterDistrict", true);
+    populateSelectDivisions("pubDivision", false);
+    populateSelectDistricts("pubDivision", "pubDistrict", false);
+    syncAuthUI();
+
+    window.addEventListener("load", () => {
+      if (window.firebase && FIREBASE_WEB_CONFIG.apiKey && FIREBASE_WEB_CONFIG.appId) {
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_WEB_CONFIG);
+        db = firebase.firestore();
+        attachFirestoreListeners();
+      }
+    });
+  </script>
+</body>
+</html>
