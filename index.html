@@ -642,16 +642,14 @@
         <div class="form-grid">
           <div class="form-full">
             <label for="adminEmail">অ্যাডমিন ইমেইল</label>
-            <input type="email" id="adminEmail" required value="insanemoni250@gmail.com" placeholder="insanemoni250@gmail.com" />
+            <input type="email" id="adminEmail" required value="insanemoni250@gmail.com" placeholder="ইমেইল" />
           </div>
           <div class="form-full">
             <label for="adminPassword">পাসওয়ার্ড</label>
             <input type="password" id="adminPassword" required placeholder="পাসওয়ার্ড লিখুন" />
           </div>
         </div>
-        <div class="note">
-          Firebase Auth চালু থাকলে <strong>insanemoni250@gmail.com</strong> দিয়ে সাইন-ইন হবে; অফলাইন/লোকাল টেস্টে <strong>Insan_2000</strong> পাসওয়ার্ড কাজ করবে।
-        </div>
+        
         <div class="modal-footer">
           <button type="button" class="btn-secondary" onclick="closeModal('loginModal')">বাতিল</button>
           <button type="submit" class="btn-primary" style="background:#0f766e;color:#fff;">লগইন করুন</button>
@@ -1497,7 +1495,7 @@
       const email = ($("adminEmail").value || "").trim().toLowerCase();
       const pass = $("adminPassword").value || "";
       if (email !== ADMIN_EMAIL.toLowerCase()) {
-        showToast("শুধুমাত্র insanemoni250@gmail.com অ্যাডমিন হিসেবে লগইন করতে পারবে");
+        showToast("এডমিনে ঢুকার এতো ইচ্ছা কেন? যার যে দ্বায়িত্ব সে সেটা পালন করেন।");
         return;
       }
       let authed = false;
