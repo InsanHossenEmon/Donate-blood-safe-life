@@ -413,6 +413,21 @@
     .don-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); margin-top: 8px; }
     .don-item.pending { background: #fffbeb; border-color: #fde68a; }
     body.dark .don-item.pending { background: #2a2415; border-color: #785a16; }
+
+    .feature-off-note {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+    body.dark .feature-off-note {
+      background: #3b2f13;
+      color: #fde68a;
+      border-color: #785a16;
+    }
   </style>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
@@ -513,6 +528,9 @@
         </div>
         <button type="button" class="btn-secondary" id="openMomentBtn">+ মোমেন্ট শেয়ার করুন</button>
       </div>
+      <div id="momentsDisabledBanner" class="feature-off-note" hidden>
+        স্টোরেজ সাশ্রয়ের জন্য বর্তমানে <strong>মোমেন্ট শেয়ার ও পাবলিশ সাময়িকভাবে বন্ধ</strong> আছে। <code>.</code>
+      </div>
       <div id="momentsPendingPanel" class="pending-panel" hidden style="margin-top:0;margin-bottom:12px;"></div>
       <div id="momentsGrid" class="moments-grid"></div>
     </section>
@@ -561,11 +579,11 @@
               <button type="button" class="loc-btn" id="pubUseLocationBtn" style="white-space:nowrap;">📍 লোকেশন নিন</button>
             </div>
           </div>
-          <div class="form-full donor-photo-entry">
+          <div class="form-full donor-photo-entry" id="pubPhotoBox">
             <label for="pubPhoto">ডোনারের ছবি (ঐচ্ছিক)</label>
             <input type="file" id="pubPhoto" accept="image/*" capture="user">
             <img id="pubPhotoPreview" alt="ডোনারের ছবির প্রিভিউ" hidden>
-            <small style="color:var(--muted);font-size:.8rem;">পরিষ্কার মুখের ছবি দিন (সর্বোচ্চ ৮ MB; স্বয়ংক্রিয়ভাবে রিসাইজ হয়ে সেভ হবে)।</small>
+            <small id="pubPhotoHint" style="color:var(--muted);font-size:.8rem;">পরিষ্কার মুখের ছবি দিন (সর্বোচ্চ ৮ MB; স্বয়ংক্রিয়ভাবে রিসাইজ হয়ে সেভ হবে)।</small>
           </div>
         </div>
         <label class="checkline">
@@ -611,11 +629,11 @@
             <label for="momNote">অভিজ্ঞতা / ছোট্ট বার্তা *</label>
             <textarea id="momNote" rows="3" required maxlength="300" placeholder="যেমন: আজ ৩য় বারের মতো স্বেচ্ছায় রক্ত দান করলাম।"></textarea>
           </div>
-          <div class="form-full donor-photo-entry">
+          <div class="form-full donor-photo-entry" id="momPhotoBox">
             <label for="momPhoto">মোমেন্টের ছবি (ঐচ্ছিক)</label>
             <input type="file" id="momPhoto" accept="image/*">
             <img id="momPhotoPreview" class="moment-photo" alt="মোমেন্টের ছবির প্রিভিউ" hidden>
-            <small style="color:var(--muted);font-size:.8rem;">সর্বোচ্চ ৮ MB; স্বয়ংক্রিয়ভাবে রিসাইজ হয়ে সেভ হবে।</small>
+            <small id="momPhotoHint" style="color:var(--muted);font-size:.8rem;">সর্বোচ্চ ৮ MB; স্বয়ংক্রিয়ভাবে রিসাইজ হয়ে সেভ হবে।</small>
           </div>
         </div>
         <label class="checkline">
@@ -649,7 +667,6 @@
             <input type="password" id="adminPassword" required placeholder="পাসওয়ার্ড লিখুন" />
           </div>
         </div>
-        
         <div class="modal-footer">
           <button type="button" class="btn-secondary" onclick="closeModal('loginModal')">বাতিল</button>
           <button type="submit" class="btn-primary" style="background:#0f766e;color:#fff;">লগইন করুন</button>
@@ -736,6 +753,14 @@
       appId: "1:389923437491:web:2acb55d17ba146d75b29c6"
     };
 
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyjM6Ai7UvhxcFRva35y7mXrp4HyJa-rUHs_4vvHMp4j-RRbXpJFwHTF6yiXWzgbaio/exec";
+
+    // স্টোরেজ সাশ্রয়ের জন্য বর্তমানে অফ রাখা হয়েছে;
+    const FEATURE_FLAGS = {
+      enableMomentPublish: false,
+      enableDonorPhotoPublish: false
+    };
+
     const ADMIN_EMAIL = "insanemoni250@gmail.com";
     const ADMIN_PASS_FALLBACK = "Insan_2000";
     const STORAGE_KEY = "bd_directory_v8_5_approved";
@@ -785,6 +810,89 @@
     function saveMoments() { localStorage.setItem(MOMENTS_KEY, JSON.stringify(moments)); }
     function saveDonations() { localStorage.setItem(DONATIONS_KEY, JSON.stringify(donations)); }
     function saveExpenses() { localStorage.setItem(EXPENSES_KEY, JSON.stringify(expenses)); }
+
+    function stripPhotosForSync(obj) {
+      if (!obj || typeof obj !== "object") return obj;
+      const copy = { ...obj };
+      if ("photo" in copy) delete copy.photo;
+      return copy;
+    }
+
+    async function syncToAppsScript(type, payload) {
+      if (!APPS_SCRIPT_URL) return false;
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ type, payload: stripPhotosForSync(payload), sentAt: Date.now() })
+        });
+        return true;
+      } catch (err) {
+        console.warn("Apps Script sync error:", err);
+        return false;
+      }
+    }
+
+    async function loadFromAppsScript() {
+      if (!APPS_SCRIPT_URL) return;
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=directory`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const rows = Array.isArray(data) ? data : (Array.isArray(data.records) ? data.records : []);
+        if (rows.length) {
+          const existingIds = new Set(records.map(r => String(r.id)));
+          const merged = rows.filter(r => r && r.name && !existingIds.has(String(r.id)));
+          if (merged.length) {
+            records = [...merged, ...records];
+            saveApproved();
+            refreshAll();
+          }
+        }
+      } catch (err) {
+        console.warn("Apps Script load error:", err);
+      }
+    }
+
+    function applyFeatureFlagsUI() {
+      const pubPhotoInput = $("pubPhoto");
+      const pubPhotoHint = $("pubPhotoHint");
+      if (pubPhotoInput) {
+        pubPhotoInput.disabled = !FEATURE_FLAGS.enableDonorPhotoPublish;
+        if (!FEATURE_FLAGS.enableDonorPhotoPublish) {
+          pubPhotoData = "";
+          pubPhotoInput.value = "";
+          $("pubPhotoPreview").hidden = true;
+          $("pubPhotoPreview").removeAttribute("src");
+        }
+      }
+      if (pubPhotoHint) {
+        pubPhotoHint.textContent = FEATURE_FLAGS.enableDonorPhotoPublish
+          ? "পরিষ্কার মুখের ছবি দিন (সর্বোচ্চ ৮ MB; স্বয়ংক্রিয়ভাবে রিসাইজ হয়ে সেভ হবে)।"
+          : "স্টোরেজ সাশ্রয়ের জন্য ডোনারের ছবি আপলোড/পাবলিশ বর্তমানে বন্ধ আছে।";
+      }
+
+      const momPhotoInput = $("momPhoto");
+      const momPhotoHint = $("momPhotoHint");
+      if (momPhotoInput) {
+        momPhotoInput.disabled = !FEATURE_FLAGS.enableMomentPublish;
+        if (!FEATURE_FLAGS.enableMomentPublish) {
+          momPhotoData = "";
+          momPhotoInput.value = "";
+          $("momPhotoPreview").hidden = true;
+          $("momPhotoPreview").removeAttribute("src");
+        }
+      }
+      if (momPhotoHint) {
+        momPhotoHint.textContent = FEATURE_FLAGS.enableMomentPublish
+          ? "সর্বোচ্চ ৮ MB; স্বয়ংক্রিয়ভাবে রিসাইজ হয়ে সেভ হবে।"
+          : "স্টোরেজ সাশ্রয়ের জন্য মোমেন্ট ছবি আপলোড/পাবলিশ বর্তমানে বন্ধ আছে।";
+      }
+
+      const banner = $("momentsDisabledBanner");
+      if (banner) banner.hidden = FEATURE_FLAGS.enableMomentPublish;
+    }
 
     function escapeHtml(str) {
       return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -866,7 +974,7 @@
         (pending.length ? pending.map((r, i) => `
           <div class="pending-item">
             <div style="display:flex;align-items:center;gap:10px;">
-              ${r.photo ? `<img class="donor-avatar" style="width:48px;height:48px;flex:0 0 48px;" src="${r.photo}" alt="${escapeHtml(r.name)}">` : `<div class="donor-avatar donor-avatar-placeholder" style="width:48px;height:48px;flex:0 0 48px;font-size:1.2rem;">👤</div>`}
+              ${(FEATURE_FLAGS.enableDonorPhotoPublish && r.photo) ? `<img class="donor-avatar" style="width:48px;height:48px;flex:0 0 48px;" src="${r.photo}" alt="${escapeHtml(r.name)}">` : `<div class="donor-avatar donor-avatar-placeholder" style="width:48px;height:48px;flex:0 0 48px;font-size:1.2rem;">👤</div>`}
               <div>
                 <strong>${escapeHtml(r.name)}</strong> ${r.blood ? `<span class="blood-badge">${escapeHtml(r.blood)}</span>` : ""}
                 <br><small>📞 ${escapeHtml(r.phone)} · ${escapeHtml(r.union)}, ${escapeHtml(r.thana)}, ${escapeHtml(r.district)}, ${escapeHtml(r.division)}${r.location ? ` · 📍 ${escapeHtml(r.location)}` : ""}</small>
@@ -897,6 +1005,7 @@
               showToast("ক্লাউডে অনুমোদনে সমস্যা হয়েছে");
             }
           }
+          syncToAppsScript("directory_approved", approved);
           records.unshift(approved);
           pending.splice(idx, 1);
           saveApproved();
@@ -953,7 +1062,7 @@
         <article class="card">
           <div>
             <div class="donor-profile">
-              ${r.photo ? `<img class="donor-avatar" src="${r.photo}" alt="${escapeHtml(r.name)}">` : `<div class="donor-avatar donor-avatar-placeholder" aria-label="ছবি নেই">👤</div>`}
+              ${(FEATURE_FLAGS.enableDonorPhotoPublish && r.photo) ? `<img class="donor-avatar" src="${r.photo}" alt="${escapeHtml(r.name)}">` : `<div class="donor-avatar donor-avatar-placeholder" aria-label="ছবি নেই">👤</div>`}
               <div class="donor-name-wrap">
                 <div class="card-top">
                   <div class="card-name">${escapeHtml(r.name)}</div>
@@ -1000,6 +1109,7 @@
       $("momDate").value = new Date().toISOString().slice(0, 10);
       $("momPhotoPreview").hidden = true;
       $("momPhotoPreview").removeAttribute("src");
+      applyFeatureFlagsUI();
       openModal("momentModal");
     }
 
@@ -1008,6 +1118,13 @@
       const grid = $("momentsGrid");
       const pendingMoments = moments.filter(m => m.status === "pending");
       const approvedMoments = moments.filter(m => m.status === "approved");
+
+      if (!FEATURE_FLAGS.enableMomentPublish) {
+        pendingPanel.hidden = true;
+        pendingPanel.innerHTML = "";
+        grid.innerHTML = `<p class="privacy-note">মোমেন্ট পাবলিশ বর্তমানে বন্ধ আছে। স্টোরেজ বাড়লে <code>FEATURE_FLAGS.enableMomentPublish = true</code> করে আবার চালু করতে পারবেন।</p>`;
+        return;
+      }
 
       if (auth.isAdmin) {
         pendingPanel.hidden = false;
@@ -1307,10 +1424,18 @@
       $("pubPhoto").value = "";
       $("pubPhotoPreview").hidden = true;
       $("pubPhotoPreview").removeAttribute("src");
+      applyFeatureFlagsUI();
       openModal("publicSubmitModal");
     };
 
     $("pubPhoto").addEventListener("change", () => {
+      if (!FEATURE_FLAGS.enableDonorPhotoPublish) {
+        pubPhotoData = "";
+        $("pubPhoto").value = "";
+        $("pubPhotoPreview").hidden = true;
+        showToast("ডোনারের ছবি পাবলিশ বর্তমানে অফ আছে");
+        return;
+      }
       const file = $("pubPhoto").files && $("pubPhoto").files[0];
       if (!file) { pubPhotoData = ""; $("pubPhotoPreview").hidden = true; return; }
       if (!file.type.startsWith("image/")) { showToast("শুধু ছবির ফাইল নির্বাচন করুন"); $("pubPhoto").value = ""; return; }
@@ -1394,7 +1519,7 @@
         location: ($("pubLocation") ? $("pubLocation").value.trim() : ""),
         lastDonation: $("pubLastDonation").value,
         isDonor: $("pubIsDonor").checked,
-        photo: pubPhotoData,
+        photo: FEATURE_FLAGS.enableDonorPhotoPublish ? pubPhotoData : "",
         status: "pending",
         createdAt: Date.now()
       };
@@ -1404,6 +1529,7 @@
           payload._docId = docRef.id;
         } catch (err) { console.warn("Cloud submit:", err); }
       }
+      syncToAppsScript("public_submission", payload);
       pending.unshift(payload);
       savePending();
       closeModal("publicSubmitModal");
@@ -1418,6 +1544,13 @@
     $("openMomentBtn").onclick = () => openMomentModal();
 
     $("momPhoto").addEventListener("change", () => {
+      if (!FEATURE_FLAGS.enableMomentPublish) {
+        momPhotoData = "";
+        $("momPhoto").value = "";
+        $("momPhotoPreview").hidden = true;
+        showToast("মোমেন্ট ছবি আপলোড/পাবলিশ বর্তমানে অফ আছে");
+        return;
+      }
       const file = $("momPhoto").files && $("momPhoto").files[0];
       if (!file) { momPhotoData = ""; $("momPhotoPreview").hidden = true; return; }
       if (!file.type.startsWith("image/")) { showToast("শুধু ছবির ফাইল নির্বাচন করুন"); $("momPhoto").value = ""; return; }
@@ -1443,6 +1576,10 @@
 
     $("momentForm").onsubmit = async (e) => {
       e.preventDefault();
+      if (!FEATURE_FLAGS.enableMomentPublish) {
+        showToast("মোমেন্ট শেয়ার/পাবলিশ বর্তমানে অফ আছে");
+        return;
+      }
       const item = {
         id: "mom-" + Date.now(),
         donorName: $("momDonorName").value.trim(),
@@ -1460,6 +1597,7 @@
           item._docId = docRef.id;
         } catch (err) { console.warn("Cloud moment:", err); }
       }
+      syncToAppsScript("donation_moment", item);
       moments.unshift(item);
       saveMoments();
       closeModal("momentModal");
@@ -1667,6 +1805,7 @@
           item._docId = docRef.id;
         } catch (err) { console.warn("Cloud don submit:", err); }
       }
+      syncToAppsScript("donation", item);
       donations.unshift(item);
       saveDonations();
       e.target.reset();
@@ -1692,6 +1831,7 @@
           item._docId = docRef.id;
         } catch (err) { console.warn("Cloud exp submit:", err); }
       }
+      syncToAppsScript("expense", item);
       expenses.unshift(item);
       saveExpenses();
       e.target.reset();
@@ -1706,6 +1846,7 @@
     populateSelectDistricts("filterDivision", "filterDistrict", true);
     populateSelectDivisions("pubDivision", false);
     populateSelectDistricts("pubDivision", "pubDistrict", false);
+    applyFeatureFlagsUI();
     syncAuthUI();
 
     window.addEventListener("load", () => {
@@ -1714,6 +1855,7 @@
         db = firebase.firestore();
         attachFirestoreListeners();
       }
+      loadFromAppsScript();
     });
   </script>
 </body>
